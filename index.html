@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>謎解きテスト</title>
+
+<style>
+body{
+  font-family:sans-serif;
+  max-width:600px;
+  margin:auto;
+  padding:20px;
+}
+
+input{
+  width:100%;
+  padding:10px;
+  box-sizing:border-box;
+}
+
+button{
+  margin-top:10px;
+  padding:10px 20px;
+}
+
+#result{
+  margin-top:20px;
+  font-size:20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>謎解きテスト</h1>
+
+<p>日本一高い山は？</p>
+
+<input id="answer">
+
+<button onclick="judge()">
+回答する
+</button>
+
+<div id="result"></div>
+
+<script>
+function judge(){
+
+ const ans =
+ document.getElementById("answer")
+ .value
+ .trim();
+
+ if(ans==="富士山"){
+
+   document.getElementById("result").innerHTML =
+   "✅ 正解！<br><br>キーワード：PANDA";
+
+ }else{
+
+   document.getElementById("result").innerHTML =
+   "❌ 不正解";
+
+ }
+
+}
+</script>
+
+</body>
+</html>
