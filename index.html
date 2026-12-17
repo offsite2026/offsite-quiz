@@ -1,343 +1,150 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Offsite Quiz - 写真＆QRコード一覧</title>
-  <script src="https://cloudflare.com"></script>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      margin: 0;
-      padding: 20px;
-      background-color: #f5f7fa;
-      color: #333;
-    }
-
-    /* ===== スマホでQRコードを読み取った時の写真表示画面 ===== */
-    #viewer-mode {
-      display: none;
-      max-width: 720px;
-      margin: 0 auto;
-      background: #fff;
-      padding: 24px 16px;
-      border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-      text-align: center;
-    }
-    #photo-title {
-      font-size: 1.4rem;
-      margin: 0 0 16px 0;
-      color: #111;
-    }
-    #photo-title:empty { display: none; }
-    #photo-img {
-      max-width: 100%;
-      max-height: 75vh;
-      height: auto;
-      border-radius: 8px;
-      display: block;
-      margin: 0 auto;
-    }
-    #photo-desc {
-      font-size: 1rem;
-      line-height: 1.6;
-      margin: 16px 0 0 0;
-      color: #444;
-      white-space: pre-wrap;
-    }
-    #photo-desc:empty { display: none; }
-    #error-msg {
-      color: #d93025;
-      font-weight: bold;
-      padding: 20px;
-    }
-
-    /* ===== パソコン用のQRコード一覧画面 ===== */
-    #list-mode {
-      max-width: 1100px;
-      margin: 0 auto;
-    }
-    .header-bar {
-      background: #fff;
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      margin-bottom: 24px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-    .header-bar h1 {
-      margin: 0;
-      font-size: 1.3rem;
-    }
-    .header-bar p {
-      margin: 4px 0 0 0;
-      font-size: 0.9rem;
-      color: #666;
-    }
-    .print-btn {
-      background: #0969da;
-      color: #fff;
-      border: none;
-      padding: 12px 20px;
-      font-size: 1rem;
-      font-weight: bold;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    .print-btn:hover { background: #0550ae; }
-
-    .section-title {
-      font-size: 1.2rem;
-      margin: 28px 0 12px 0;
-      padding-left: 10px;
-      border-left: 5px solid #0969da;
-    }
-    .qr-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-      gap: 16px;
-    }
-    .qr-card {
-      background: #fff;
-      border: 1px solid #e1e4e8;
-      border-radius: 10px;
-      padding: 14px;
-      text-align: center;
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-    .qr-label {
-      font-weight: bold;
-      font-size: 0.95rem;
-      margin-bottom: 4px;
-    }
-    .qr-sub {
-      font-size: 0.8rem;
-      color: #666;
-      margin-bottom: 10px;
-      min-height: 1.2em;
-    }
-    .qr-box {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      margin: 0 auto 10px auto;
-    }
-    .qr-box img, .qr-box canvas {
-      margin: 0 auto;
-    }
-    .card-actions {
-      display: flex;
-      gap: 6px;
-      justify-content: center;
-    }
-    .btn-small {
-      font-size: 0.78rem;
-      padding: 6px 8px;
-      border-radius: 6px;
-      border: 1px solid #d0d7de;
-      background: #f6f8fa;
-      color: #24292f;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .btn-small:hover { background: #eaeef2; }
-
-    /* ===== 印刷・PDF保存時のレイアウト調整 ===== */
-    @media print {
-      body { background: #fff; padding: 0; }
-      .header-bar, .card-actions { display: none !important; }
-      .qr-grid {
-        grid-template-columns: repeat(4, 1fr);
-        gap: 10px;
-      }
-      .qr-card {
-        border: 1px solid #ccc;
-        padding: 8px;
-      }
-      .section-title {
-        page-break-before: auto;
-        margin-top: 16px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offsite Quiz - QRコード一覧</title>
+<script src="https://cloudflare.com"></script>
+<style>
+* { box-sizing: border-box; }
+body { font-family: sans-serif; margin: 0; padding: 20px; background: #f5f7fa; color: #333; }
+#viewer-mode { display: none; max-width: 720px; margin: 0 auto; background: #fff; padding: 24px 16px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); text-align: center; }
+#photo-title { font-size: 1.4rem; margin: 0 0 16px; }
+#photo-title:empty, #photo-desc:empty { display: none; }
+#photo-img { max-width: 100%; max-height: 75vh; height: auto; border-radius: 8px; display: block; margin: 0 auto; }
+#photo-desc { font-size: 1rem; line-height: 1.6; margin: 16px 0 0; color: #444; white-space: pre-wrap; }
+#error-msg { color: #d93025; font-weight: bold; padding: 20px; display: none; }
+#list-mode { max-width: 1100px; margin: 0 auto; }
+.header-bar { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.header-bar h1 { margin: 0; font-size: 1.3rem; }
+.header-bar p { margin: 4px 0 0; font-size: 0.9rem; color: #666; }
+.print-btn { background: #0969da; color: #fff; border: none; padding: 12px 20px; font-size: 1rem; font-weight: bold; border-radius: 8px; cursor: pointer; }
+.section-title { font-size: 1.2rem; margin: 28px 0 12px; padding-left: 10px; border-left: 5px solid #0969da; }
+.qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 14px; }
+.qr-card { background: #fff; border: 1px solid #e1e4e8; border-radius: 10px; padding: 12px; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+.qr-label { font-weight: bold; font-size: 0.9rem; margin-bottom: 4px; }
+.qr-sub { font-size: 0.8rem; color: #666; margin-bottom: 8px; min-height: 1.1em; }
+.qr-box { display: flex; justify-content: center; align-items: center; margin: 0 auto 10px; min-height: 130px; }
+.card-actions { display: flex; gap: 6px; justify-content: center; }
+.btn-small { font-size: 0.78rem; padding: 5px 8px; border-radius: 6px; border: 1px solid #d0d7de; background: #f6f8fa; color: #24292f; text-decoration: none; cursor: pointer; }
+@media print {
+  body { background: #fff; padding: 0; }
+  .header-bar, .card-actions { display: none !important; }
+  .qr-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .qr-card { border: 1px solid #ccc; padding: 8px; }
+}
+</style>
 </head>
 <body>
 
-  <!-- 1. QRコード読み取り時の写真表示エリア -->
-  <div id="viewer-mode">
-    <h1 id="photo-title"></h1>
-    <img id="photo-img" src="" alt="表示写真">
-    <p id="photo-desc"></p>
-    <p id="error-msg" style="display:none;"></p>
-  </div>
+<div id="viewer-mode">
+  <h1 id="photo-title"></h1>
+  <img id="photo-img" src="" alt="表示写真">
+  <p id="photo-desc"></p>
+  <p id="error-msg"></p>
+</div>
 
-  <!-- 2. QRコード一覧エリア -->
-  <div id="list-mode">
-    <div class="header-bar">
-      <div>
-        <h1>QRコード一覧（全45枚）</h1>
-        <p>右のボタンから「PDFに保存」または印刷ができます。個別保存も可能です。</p>
-      </div>
-      <button class="print-btn" onclick="window.print()">まとめて印刷 / PDF保存</button>
+<div id="list-mode">
+  <div class="header-bar">
+    <div>
+      <h1>QRコード一覧（全45枚）</h1>
+      <p>右のボタンから「PDFに保存」または印刷ができます。個別保存も可能です。</p>
     </div>
-
-    <h2 class="section-title">Quest1（33枚）</h2>
-    <div id="grid-quest1" class="qr-grid"></div>
-
-    <h2 class="section-title">QUEST2（12枚）</h2>
-    <div id="grid-quest2" class="qr-grid"></div>
+    <button class="print-btn" onclick="window.print()">まとめて印刷 / PDF保存</button>
   </div>
+  <h2 class="section-title">Quest1（33枚）</h2>
+  <div id="grid-quest1" class="qr-grid"></div>
+  <h2 class="section-title">QUEST2（12枚）</h2>
+  <div id="grid-quest2" class="qr-grid"></div>
+</div>
 
-  <script>
-    // =====================================================================
-    // ★ 写真データ一覧（あとから title や desc に文字を入れると画面に表示されます）
-    // 例: { id: "q1-g1", folder: "Quest1", file: "g1.jpg", title: "第1問", desc: "ヒントはこちら" },
-    // =====================================================================
-    const PHOTOS = [
-      // --- Quest1 (33枚) ---
-      { id: "q1-g1",  folder: "Quest1", file: "g1.jpg",   title: "", desc: "" },
-      { id: "q1-g2",  folder: "Quest1", file: "g2.jpg",   title: "", desc: "" },
-      { id: "q1-g3",  folder: "Quest1", file: "g3.jpg",   title: "", desc: "" },
-      { id: "q1-g4",  folder: "Quest1", file: "g4.png",   title: "", desc: "" },
-      { id: "q1-g5",  folder: "Quest1", file: "g5.png",   title: "", desc: "" },
-      { id: "q1-g6",  folder: "Quest1", file: "g6.jpg",   title: "", desc: "" },
-      { id: "q1-g7",  folder: "Quest1", file: "g7.jpg",   title: "", desc: "" },
-      { id: "q1-g8",  folder: "Quest1", file: "g8.jpg",   title: "", desc: "" },
-      { id: "q1-g9",  folder: "Quest1", file: "g9.jpg",   title: "", desc: "" },
-      { id: "q1-g10", folder: "Quest1", file: "g10.jpg",  title: "", desc: "" },
-      { id: "q1-j1",  folder: "Quest1", file: "j1.png",   title: "", desc: "" },
-      { id: "q1-j2",  folder: "Quest1", file: "j2.jpg",   title: "", desc: "" },
-      { id: "q1-j3",  folder: "Quest1", file: "j3.png",   title: "", desc: "" },
-      { id: "q1-j4",  folder: "Quest1", file: "j4.jpg",   title: "", desc: "" },
-      { id: "q1-j5",  folder: "Quest1", file: "j5.jpg",   title: "", desc: "" },
-      { id: "q1-j6",  folder: "Quest1", file: "j6.jpg",   title: "", desc: "" },
-      { id: "q1-j7",  folder: "Quest1", file: "j7.webp",  title: "", desc: "" },
-      { id: "q1-j8",  folder: "Quest1", file: "j8.webp",  title: "", desc: "" },
-      { id: "q1-j9",  folder: "Quest1", file: "j9.png",   title: "", desc: "" },
-      { id: "q1-n1",  folder: "Quest1", file: "n1.png",   title: "", desc: "" },
-      { id: "q1-n2",  folder: "Quest1", file: "n2.png",   title: "", desc: "" },
-      { id: "q1-n3",  folder: "Quest1", file: "n3.png",   title: "", desc: "" },
-      { id: "q1-n4",  folder: "Quest1", file: "n4.png",   title: "", desc: "" },
-      { id: "q1-n5",  folder: "Quest1", file: "n5.jpg",   title: "", desc: "" },
-      { id: "q1-n6",  folder: "Quest1", file: "n6.png",   title: "", desc: "" },
-      { id: "q1-n7",  folder: "Quest1", file: "n7.png",   title: "", desc: "" },
-      { id: "q1-n8",  folder: "Quest1", file: "n8.jpg",   title: "", desc: "" },
-      { id: "q1-n9",  folder: "Quest1", file: "n9.jpg",   title: "", desc: "" },
-      { id: "q1-n10", folder: "Quest1", file: "n10.png",  title: "", desc: "" },
-      { id: "q1-n11", folder: "Quest1", file: "n11.png",  title: "", desc: "" },
-      { id: "q1-n12", folder: "Quest1", file: "n12.jpg",  title: "", desc: "" },
-      { id: "q1-n13", folder: "Quest1", file: "n13.jpg",  title: "", desc: "" },
-      { id: "q1-n14", folder: "Quest1", file: "n14.jpg",  title: "", desc: "" },
+<script>
+// ★ あとからタイトルや説明を入れる場合は title と desc の "" の中に文字を入れてください
+const PHOTOS = [
+  { id: "q1-g1", folder: "Quest1", file: "g1.jpg", title: "", desc: "" },
+  { id: "q1-g2", folder: "Quest1", file: "g2.jpg", title: "", desc: "" },
+  { id: "q1-g3", folder: "Quest1", file: "g3.jpg", title: "", desc: "" },
+  { id: "q1-g4", folder: "Quest1", file: "g4.png", title: "", desc: "" },
+  { id: "q1-g5", folder: "Quest1", file: "g5.png", title: "", desc: "" },
+  { id: "q1-g6", folder: "Quest1", file: "g6.jpg", title: "", desc: "" },
+  { id: "q1-g7", folder: "Quest1", file: "g7.jpg", title: "", desc: "" },
+  { id: "q1-g8", folder: "Quest1", file: "g8.jpg", title: "", desc: "" },
+  { id: "q1-g9", folder: "Quest1", file: "g9.jpg", title: "", desc: "" },
+  { id: "q1-g10", folder: "Quest1", file: "g10.jpg", title: "", desc: "" },
+  { id: "q1-j1", folder: "Quest1", file: "j1.png", title: "", desc: "" },
+  { id: "q1-j2", folder: "Quest1", file: "j2.jpg", title: "", desc: "" },
+  { id: "q1-j3", folder: "Quest1", file: "j3.png", title: "", desc: "" },
+  { id: "q1-j4", folder: "Quest1", file: "j4.jpg", title: "", desc: "" },
+  { id: "q1-j5", folder: "Quest1", file: "j5.jpg", title: "", desc: "" },
+  { id: "q1-j6", folder: "Quest1", file: "j6.jpg", title: "", desc: "" },
+  { id: "q1-j7", folder: "Quest1", file: "j7.webp", title: "", desc: "" },
+  { id: "q1-j8", folder: "Quest1", file: "j8.webp", title: "", desc: "" },
+  { id: "q1-j9", folder: "Quest1", file: "j9.png", title: "", desc: "" },
+  { id: "q1-n1", folder: "Quest1", file: "n1.png", title: "", desc: "" },
+  { id: "q1-n2", folder: "Quest1", file: "n2.png", title: "", desc: "" },
+  { id: "q1-n3", folder: "Quest1", file: "n3.png", title: "", desc: "" },
+  { id: "q1-n4", folder: "Quest1", file: "n4.png", title: "", desc: "" },
+  { id: "q1-n5", folder: "Quest1", file: "n5.jpg", title: "", desc: "" },
+  { id: "q1-n6", folder: "Quest1", file: "n6.png", title: "", desc: "" },
+  { id: "q1-n7", folder: "Quest1", file: "n7.png", title: "", desc: "" },
+  { id: "q1-n8", folder: "Quest1", file: "n8.jpg", title: "", desc: "" },
+  { id: "q1-n9", folder: "Quest1", file: "n9.jpg", title: "", desc: "" },
+  { id: "q1-n10", folder: "Quest1", file: "n10.png", title: "", desc: "" },
+  { id: "q1-n11", folder: "Quest1", file: "n11.png", title: "", desc: "" },
+  { id: "q1-n12", folder: "Quest1", file: "n12.jpg", title: "", desc: "" },
+  { id: "q1-n13", folder: "Quest1", file: "n13.jpg", title: "", desc: "" },
+  { id: "q1-n14", folder: "Quest1", file: "n14.jpg", title: "", desc: "" },
+  { id: "q2-01", folder: "QUEST2", file: "01.jpg", title: "", desc: "" },
+  { id: "q2-02", folder: "QUEST2", file: "02.jpg", title: "", desc: "" },
+  { id: "q2-03", folder: "QUEST2", file: "03.jpg", title: "", desc: "" },
+  { id: "q2-04", folder: "QUEST2", file: "04.JPG", title: "", desc: "" },
+  { id: "q2-05", folder: "QUEST2", file: "05.JPG", title: "", desc: "" },
+  { id: "q2-06", folder: "QUEST2", file: "06.jpg", title: "", desc: "" },
+  { id: "q2-07", folder: "QUEST2", file: "07.jpg", title: "", desc: "" },
+  { id: "q2-08", folder: "QUEST2", file: "08.jpg", title: "", desc: "" },
+  { id: "q2-09", folder: "QUEST2", file: "09.jpg", title: "", desc: "" },
+  { id: "q2-10", folder: "QUEST2", file: "10.jpg", title: "", desc: "" },
+  { id: "q2-11", folder: "QUEST2", file: "11.jpg", title: "", desc: "" },
+  { id: "q2-12", folder: "QUEST2", file: "12.jpg", title: "", desc: "" }
+];
 
-      // --- QUEST2 (12枚) ---
-      { id: "q2-01",  folder: "QUEST2", file: "01.jpg",   title: "", desc: "" },
-      { id: "q2-02",  folder: "QUEST2", file: "02.jpg",   title: "", desc: "" },
-      { id: "q2-03",  folder: "QUEST2", file: "03.jpg",   title: "", desc: "" },
-      { id: "q2-04",  folder: "QUEST2", file: "04.JPG",   title: "", desc: "" },
-      { id: "q2-05",  folder: "QUEST2", file: "05.JPG",   title: "", desc: "" },
-      { id: "q2-06",  folder: "QUEST2", file: "06.jpg",   title: "", desc: "" },
-      { id: "q2-07",  folder: "QUEST2", file: "07.jpg",   title: "", desc: "" },
-      { id: "q2-08",  folder: "QUEST2", file: "08.jpg",   title: "", desc: "" },
-      { id: "q2-09",  folder: "QUEST2", file: "09.jpg",   title: "", desc: "" },
-      { id: "q2-10",  folder: "QUEST2", file: "10.jpg",   title: "", desc: "" },
-      { id: "q2-11",  folder: "QUEST2", file: "11.jpg",   title: "", desc: "" },
-      { id: "q2-12",  folder: "QUEST2", file: "12.jpg",   title: "", desc: "" }
-    ];
-
-    // URLパラメータ (?p=q1-g1) を取得して表示を切り替え
-    const params = new URLSearchParams(window.location.search);
-    const photoId = params.get("p");
-
-    if (photoId) {
-      // ===== 写真表示モード =====
-      document.getElementById("list-mode").style.display = "none";
-      document.getElementById("viewer-mode").style.display = "block";
-
-      const item = PHOTOS.find(p => p.id === photoId);
-      const imgEl = document.getElementById("photo-img");
-      const titleEl = document.getElementById("photo-title");
-      const descEl = document.getElementById("photo-desc");
-      const errEl = document.getElementById("error-msg");
-
-      if (item) {
-        titleEl.textContent = item.title;
-        descEl.textContent = item.desc;
-        imgEl.src = `./${item.folder}/${item.file}`;
-        imgEl.onerror = () => {
-          imgEl.style.display = "none";
-          errEl.style.display = "block";
-          errEl.textContent = `画像が見つかりません: ${item.folder}/${item.file}`;
-        };
-      } else {
-        imgEl.style.display = "none";
-        errEl.style.display = "block";
-        errEl.textContent = "指定された写真が見つかりませんでした。";
-      }
-    } else {
-      // ===== QRコード一覧モード =====
-      const baseUrl = window.location.origin + window.location.pathname;
-コードは注意してご使用ください。
-const grid1 = document.getElementById("grid-quest1");
-const grid2 = document.getElementById("grid-quest2");
-PHOTOS.forEach(item => {
-const targetUrl = ${baseUrl}?p=${item.id};
-const card = document.createElement("div");
-card.className = "qr-card";
-const label = document.createElement("div");
-label.className = "qr-label";
-label.textContent = ${item.folder} / ${item.file};
-const sub = document.createElement("div");
-sub.className = "qr-sub";
-sub.textContent = item.title || "";
-const qrBox = document.createElement("div");
-qrBox.className = "qr-box";
-const actions = document.createElement("div");
-actions.className = "card-actions";
-// プレビューリンク
-const previewLink = document.createElement("a");
-previewLink.className = "btn-small";
-previewLink.href = ?p=${item.id};
-previewLink.target = "_blank";
-previewLink.textContent = "表示確認";
-// 個別QR画像ダウンロードボタン
-const dlBtn = document.createElement("button");
-dlBtn.className = "btn-small";
-dlBtn.textContent = "QR保存";
-dlBtn.onclick = () => {
-const canvas = qrBox.querySelector("canvas");
-const img = qrBox.querySelector("img");
-const dataUrl = canvas ? canvas.toDataURL("image/png") : (img ? img.src : "");
-if (dataUrl) {
-const a = document.createElement("a");
-a.href = dataUrl;
-a.download = QR_${item.folder}_${item.file}.png;
-a.click();
-}
-};
-actions.appendChild(previewLink);
-actions.appendChild(dlBtn);
-card.appendChild(label);
-card.appendChild(sub);
-card.appendChild(qrBox);
-card.appendChild(actions);
-if (item.folder === "Quest1") {
-grid1.appendChild(card);
+const photoId = new URLSearchParams(window.location.search).get("p");
+if (photoId) {
+  document.getElementById("list-mode").style.display = "none";
+  document.getElementById("viewer-mode").style.display = "block";
+  const item = PHOTOS.find(p => p.id === photoId);
+  const img = document.getElementById("photo-img");
+  const err = document.getElementById("error-msg");
+  if (item) {
+    document.getElementById("photo-title").textContent = item.title;
+    document.getElementById("photo-desc").textContent = item.desc;
+    img.src = "./" + item.folder + "/" + item.file;
+    img.onerror = () => { img.style.display = "none"; err.style.display = "block"; err.textContent = "画像が見つかりません: " + item.folder + "/" + item.file; };
+  } else {
+    img.style.display = "none"; err.style.display = "block"; err.textContent = "指定された写真が見つかりませんでした。";
+  }
 } else {
-grid2.appendChild(card);
+  const baseUrl = window.location.origin + window.location.pathname;
+  PHOTOS.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "qr-card";
+    card.innerHTML = '<div class="qr-label">' + item.folder + ' / ' + item.file + '</div>' +
+      '<div class="qr-sub">' + (item.title || '') + '</div>' +
+      '<div class="qr-box"></div>' +
+      '<div class="card-actions">' +
+      '<a class="btn-small" href="?p=' + item.id + '" target="_blank">表示確認</a>' +
+      '<button class="btn-small" type="button">QR保存</button>' +
+      '</div>';
+    const qrBox = card.querySelector(".qr-box");
+    card.querySelector("button").onclick = () => {
+      const c = qrBox.querySelector("canvas"), im = qrBox.querySelector("img");
+      const url = c ? c.toDataURL("image/png") : (im ? im.src : "");
+      if (url) { const a = document.createElement("a"); a.href = url; a.download = "QR_" + item.folder + "_" + item.file + ".png"; a.click(); }
+    };
+    document.getElementById(item.folder === "Quest1" ? "grid-quest1" : "grid-quest2").appendChild(card);
+    new QRCode(qrBox, { text: baseUrl + "?p=" + item.id, width: 130, height: 130, correctLevel: QRCode.CorrectLevel.M });
+  });
 }
-// QRコード生成 (140x140px)
-new QRCode(qrBox, {
-text: targetUrl,
-width: 140,
-height: 140,
-correctLevel: QRCode.CorrectLevel.M
-});
-});
-}
+</script>
+</body>
+</html>
