@@ -23,7 +23,7 @@ body { font-family: sans-serif; margin: 0; padding: 20px; background: #f5f7fa; c
 .qr-card { background: #fff; border: 1px solid #e1e4e8; border-radius: 10px; padding: 12px; text-align: center; break-inside: avoid; page-break-inside: avoid; }
 .qr-label { font-weight: bold; font-size: 0.9rem; margin-bottom: 4px; }
 .qr-sub { font-size: 0.8rem; color: #666; margin-bottom: 8px; min-height: 1.1em; }
-.qr-box { display: flex; justify-content: center; align-items: center; margin: 0 auto 10px; min-height: 130px; }
+.qr-box { display: flex; justify-content: center; align-items: center; margin: 0 auto 10px; }
 .card-actions { display: flex; gap: 6px; justify-content: center; }
 .btn-small { font-size: 0.78rem; padding: 5px 8px; border-radius: 6px; border: 1px solid #d0d7de; background: #f6f8fa; color: #24292f; text-decoration: none; cursor: pointer; }
 @media print {
@@ -107,47 +107,112 @@ const PHOTOS = [
   { id: "q2-12", folder: "QUEST2", file: "12.jpg", title: "", desc: "" }
 ];
 
+// 内蔵QRコード生成エンジン（外部通信不要）
+function makeQRCanvas(text) {
+  const N = 33, dataLen = 80, ecLen = 20;
+  const exp = new Uint8Array(512), log = new Uint8Array(256);
+  for (let i = 0, v = 1; i < 255; i++) { exp[i] = exp[i + 255] = v; log[v] = i; v = (v << 1) ^ (v & 128 ? 0x11d : 0); }
+  let gen =;
+  for (let i = 0; i < ecLen; i++) {
+    const next = new Array(gen.length + 1).fill(0);
+    for (let j = 0; j < gen.length; j++) { next[j] ^= gen[j]; next[j + 1] ^= exp[log[gen[j]] + i]; }
+    gen = next;
+  }
+  const bytes = new TextEncoder().encode(text);
+  const bits =;
+  for (let i = 7; i >= 0; i--) bits.push((bytes.length >> i) & 1);
+  for (const b of bytes) for (let i = 7; i >= 0; i--) bits.push((b >> i) & 1);
+  for (let i = 0; i < 4 && bits.length < dataLen * 8; i++) bits.push(0);
+  while (bits.length % 8) bits.push(0);
+  const dc = new Uint8Array(dataLen);
+  for (let i = 0; i < bits.length / 8; i++) { let v = 0; for (let b = 0; b < 8; b++) v = (v << 1) | bits[i * 8 + b]; dc[i] = v; }
+  for (let i = bits.length / 8, p = 0; i < dataLen; i++, p ^= 1) dc[i] = p ? 0x11 : 0xec;
+  const rem = new Uint8Array(dataLen + ecLen);
+  rem.set(dc);
+  for (let i = 0; i < dataLen; i++) {
+    const c = rem[i];
+    if (c) for (let j = 0; j < gen.length; j++) rem[i + j] ^= exp[log[gen[j]] + log[c]];
+  }
+  const allBits = [];
+  for (let i = 0; i < dataLen; i++) for (let b = 7; b >= 0; b--) allBits.push((dc[i] >> b) & 1);
+  for (let i = 0; i < ecLen; i++) for (let b = 7; b >= 0; b--) allBits.push((rem[dataLen + i] >> b) & 1);
+
+  const m = Array.from({ length: N }, () => new Uint8Array(N));
+  const res = Array.from({ length: N }, () => new Uint8Array(N));
+  const set = (r, c, v) => { if (r >= 0 && r < N && c >= 0 && c < N) { m[r][c] = v; res[r][c] = 1; } };
+  const finder = (r0, c0) => {
+    for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+      const b = r >= 0 && r <= 6 && c >= 0 && c <= 6 && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+      set(r0 + r, c0 + c, b ? 1 : 0);
+    }
+  };
+  finder(0, 0); finder(0, N - 7); finder(N - 7, 0);
+  for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) set(26 + r, 26 + c, Math.max(Math.abs(r), Math.abs(c)) !== 1 ? 1 : 0);
+  for (let i = 8; i < N - 8; i++) { set(6, i, i % 2 === 0 ? 1 : 0); set(i, 6, i % 2 === 0 ? 1 : 0); }
+  set(25, 8, 1);
+  const fmt = 0x77c4;
+  const f1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+  const f2 = [[32,8],[31,8],[30,8],[29,8],[28,8],[27,8],[26,8],[8,25],[8,26],[8,27],[8,28],[8,29],[8,30],[8,31],[8,32]];
+  for (let i = 0; i < 15; i++) { const v = (fmt >> (14 - i)) & 1; set(f1[i][0], f1[i][1], v); set(f2[i][0], f2[i][1], v); }
+
+  let bi = 0, up = true;
+  for (let c = N - 1; c > 0; c -= 2) {
+    if (c === 6) c--;
+    for (let i = 0; i < N; i++) {
+      const r = up ? N - 1 - i : i;
+      for (let dx = 0; dx < 2; dx++) {
+        const cc = c - dx;
+        if (!res[r][cc]) { const bit = bi < allBits.length ? allBits[bi++] : 0; m[r][cc] = bit ^ ((r + cc) % 2 === 0 ? 1 : 0); }
+      }
+    }
+    up = !up;
+  }
+  const scale = 4, pad = 2, size = (N + pad * 2) * scale;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = "#000";
+for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (m[r][c]) ctx.fillRect((c + pad) * scale, (r + pad) * scale, scale, scale);
+return canvas;
+}
 const photoId = new URLSearchParams(window.location.search).get("p");
 if (photoId) {
-  document.getElementById("list-mode").style.display = "none";
-  document.getElementById("viewer-mode").style.display = "block";
-  const item = PHOTOS.find(p => p.id === photoId);
-  const img = document.getElementById("photo-img");
-  const err = document.getElementById("error-msg");
-  if (item) {
-    document.getElementById("photo-title").textContent = item.title;
-    document.getElementById("photo-desc").textContent = item.desc;
-    img.src = "./" + item.folder + "/" + item.file;
-    img.onerror = () => { img.style.display = "none"; err.style.display = "block"; err.textContent = "画像が見つかりません: " + item.folder + "/" + item.file; };
-  } else {
-    img.style.display = "none"; err.style.display = "block"; err.textContent = "指定された写真が見つかりませんでした。";
-  }
+document.getElementById("list-mode").style.display = "none";
+document.getElementById("viewer-mode").style.display = "block";
+const item = PHOTOS.find(p => p.id === photoId);
+const img = document.getElementById("photo-img");
+const err = document.getElementById("error-msg");
+if (item) {
+document.getElementById("photo-title").textContent = item.title;
+document.getElementById("photo-desc").textContent = item.desc;
+img.src = "./" + item.folder + "/" + item.file;
+img.onerror = () => { img.style.display = "none"; err.style.display = "block"; err.textContent = "画像が見つかりません: " + item.folder + "/" + item.file; };
 } else {
-  const qrLib = document.createElement("script");
-  qrLib.src = "https://" + "https://cloudflare.com";
-  qrLib.onload = () => {
-    const baseUrl = window.location.origin + window.location.pathname;
-    PHOTOS.forEach(item => {
-      const card = document.createElement("div");
-      card.className = "qr-card";
-      card.innerHTML = '<div class="qr-label">' + item.folder + ' / ' + item.file + '</div>' +
-        '<div class="qr-sub">' + (item.title || '') + '</div>' +
-        '<div class="qr-box"></div>' +
-        '<div class="card-actions">' +
-        '<a class="btn-small" href="?p=' + item.id + '" target="_blank">表示確認</a>' +
-        '<button class="btn-small" type="button">QR保存</button>' +
-        '</div>';
-      const qrBox = card.querySelector(".qr-box");
-      card.querySelector("button").onclick = () => {
-        const c = qrBox.querySelector("canvas"), im = qrBox.querySelector("img");
-        const url = c ? c.toDataURL("image/png") : (im ? im.src : "");
-        if (url) { const a = document.createElement("a"); a.href = url; a.download = "QR_" + item.folder + "_" + item.file + ".png"; a.click(); }
-      };
-      document.getElementById(item.folder === "Quest1" ? "grid-quest1" : "grid-quest2").appendChild(card);
-      new QRCode(qrBox, { text: baseUrl + "?p=" + item.id, width: 130, height: 130, correctLevel: QRCode.CorrectLevel.M });
-    });
-  };
-  document.head.appendChild(qrLib);
+img.style.display = "none"; err.style.display = "block"; err.textContent = "指定された写真が見つかりませんでした。";
+}
+} else {
+const baseUrl = window.location.origin + window.location.pathname;
+PHOTOS.forEach(item => {
+const card = document.createElement("div");
+card.className = "qr-card";
+card.innerHTML = '' + item.folder + ' / ' + item.file + '' +
+'' + (item.title || '') + '' +
+'' +
+'' +
+'表示確認' +
+'QR保存' +
+'';
+const canvas = makeQRCanvas(baseUrl + "?p=" + item.id);
+card.querySelector(".qr-box").appendChild(canvas);
+card.querySelector("button").onclick = () => {
+const a = document.createElement("a");
+a.href = canvas.toDataURL("image/png");
+a.download = "QR_" + item.folder + "_" + item.file + ".png";
+a.click();
+};
+document.getElementById(item.folder === "Quest1" ? "grid-quest1" : "grid-quest2").appendChild(card);
+});
 }
 </script>
 </body>
