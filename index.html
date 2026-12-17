@@ -35,14 +35,12 @@ body { font-family: sans-serif; margin: 0; padding: 20px; background: #f5f7fa; c
 </style>
 </head>
 <body>
-
 <div id="viewer-mode">
   <h1 id="photo-title"></h1>
   <img id="photo-img" src="" alt="表示写真">
   <p id="photo-desc"></p>
   <p id="error-msg"></p>
 </div>
-
 <div id="list-mode">
   <div class="header-bar">
     <div>
@@ -56,163 +54,106 @@ body { font-family: sans-serif; margin: 0; padding: 20px; background: #f5f7fa; c
   <h2 class="section-title">QUEST2（12枚）</h2>
   <div id="grid-quest2" class="qr-grid"></div>
 </div>
-
 <script>
-// ★ あとからタイトルや説明を入れる場合は title と desc の "" の中に文字を入れてください
-const PHOTOS = [
-  { id: "q1-g1", folder: "Quest1", file: "g1.jpg", title: "", desc: "" },
-  { id: "q1-g2", folder: "Quest1", file: "g2.jpg", title: "", desc: "" },
-  { id: "q1-g3", folder: "Quest1", file: "g3.jpg", title: "", desc: "" },
-  { id: "q1-g4", folder: "Quest1", file: "g4.png", title: "", desc: "" },
-  { id: "q1-g5", folder: "Quest1", file: "g5.png", title: "", desc: "" },
-  { id: "q1-g6", folder: "Quest1", file: "g6.jpg", title: "", desc: "" },
-  { id: "q1-g7", folder: "Quest1", file: "g7.jpg", title: "", desc: "" },
-  { id: "q1-g8", folder: "Quest1", file: "g8.jpg", title: "", desc: "" },
-  { id: "q1-g9", folder: "Quest1", file: "g9.jpg", title: "", desc: "" },
-  { id: "q1-g10", folder: "Quest1", file: "g10.jpg", title: "", desc: "" },
-  { id: "q1-j1", folder: "Quest1", file: "j1.png", title: "", desc: "" },
-  { id: "q1-j2", folder: "Quest1", file: "j2.jpg", title: "", desc: "" },
-  { id: "q1-j3", folder: "Quest1", file: "j3.png", title: "", desc: "" },
-  { id: "q1-j4", folder: "Quest1", file: "j4.jpg", title: "", desc: "" },
-  { id: "q1-j5", folder: "Quest1", file: "j5.jpg", title: "", desc: "" },
-  { id: "q1-j6", folder: "Quest1", file: "j6.jpg", title: "", desc: "" },
-  { id: "q1-j7", folder: "Quest1", file: "j7.webp", title: "", desc: "" },
-  { id: "q1-j8", folder: "Quest1", file: "j8.webp", title: "", desc: "" },
-  { id: "q1-j9", folder: "Quest1", file: "j9.png", title: "", desc: "" },
-  { id: "q1-n1", folder: "Quest1", file: "n1.png", title: "", desc: "" },
-  { id: "q1-n2", folder: "Quest1", file: "n2.png", title: "", desc: "" },
-  { id: "q1-n3", folder: "Quest1", file: "n3.png", title: "", desc: "" },
-  { id: "q1-n4", folder: "Quest1", file: "n4.png", title: "", desc: "" },
-  { id: "q1-n5", folder: "Quest1", file: "n5.jpg", title: "", desc: "" },
-  { id: "q1-n6", folder: "Quest1", file: "n6.png", title: "", desc: "" },
-  { id: "q1-n7", folder: "Quest1", file: "n7.png", title: "", desc: "" },
-  { id: "q1-n8", folder: "Quest1", file: "n8.jpg", title: "", desc: "" },
-  { id: "q1-n9", folder: "Quest1", file: "n9.jpg", title: "", desc: "" },
-  { id: "q1-n10", folder: "Quest1", file: "n10.png", title: "", desc: "" },
-  { id: "q1-n11", folder: "Quest1", file: "n11.png", title: "", desc: "" },
-  { id: "q1-n12", folder: "Quest1", file: "n12.jpg", title: "", desc: "" },
-  { id: "q1-n13", folder: "Quest1", file: "n13.jpg", title: "", desc: "" },
-  { id: "q1-n14", folder: "Quest1", file: "n14.jpg", title: "", desc: "" },
-  { id: "q2-01", folder: "QUEST2", file: "01.jpg", title: "", desc: "" },
-  { id: "q2-02", folder: "QUEST2", file: "02.jpg", title: "", desc: "" },
-  { id: "q2-03", folder: "QUEST2", file: "03.jpg", title: "", desc: "" },
-  { id: "q2-04", folder: "QUEST2", file: "04.JPG", title: "", desc: "" },
-  { id: "q2-05", folder: "QUEST2", file: "05.JPG", title: "", desc: "" },
-  { id: "q2-06", folder: "QUEST2", file: "06.jpg", title: "", desc: "" },
-  { id: "q2-07", folder: "QUEST2", file: "07.jpg", title: "", desc: "" },
-  { id: "q2-08", folder: "QUEST2", file: "08.jpg", title: "", desc: "" },
-  { id: "q2-09", folder: "QUEST2", file: "09.jpg", title: "", desc: "" },
-  { id: "q2-10", folder: "QUEST2", file: "10.jpg", title: "", desc: "" },
-  { id: "q2-11", folder: "QUEST2", file: "11.jpg", title: "", desc: "" },
-  { id: "q2-12", folder: "QUEST2", file: "12.jpg", title: "", desc: "" }
+const LIST = [
+  "Quest1/g1.jpg","Quest1/g2.jpg","Quest1/g3.jpg","Quest1/g4.png","Quest1/g5.png",
+  "Quest1/g6.jpg","Quest1/g7.jpg","Quest1/g8.jpg","Quest1/g9.jpg","Quest1/g10.jpg",
+  "Quest1/j1.png","Quest1/j2.jpg","Quest1/j3.png","Quest1/j4.jpg","Quest1/j5.jpg",
+  "Quest1/j6.jpg","Quest1/j7.webp","Quest1/j8.webp","Quest1/j9.png","Quest1/n1.png",
+  "Quest1/n2.png","Quest1/n3.png","Quest1/n4.png","Quest1/n5.jpg","Quest1/n6.png",
+  "Quest1/n7.png","Quest1/n8.jpg","Quest1/n9.jpg","Quest1/n10.png","Quest1/n11.png",
+  "Quest1/n12.jpg","Quest1/n13.jpg","Quest1/n14.jpg",
+  "QUEST2/01.jpg","QUEST2/02.jpg","QUEST2/03.jpg","QUEST2/04.JPG","QUEST2/05.JPG",
+  "QUEST2/06.jpg","QUEST2/07.jpg","QUEST2/08.jpg","QUEST2/09.jpg","QUEST2/10.jpg",
+  "QUEST2/11.jpg","QUEST2/12.jpg"
 ];
 
-// 内蔵QRコード生成エンジン（外部通信不要）
-function makeQRCanvas(text) {
-  const N = 33, dataLen = 80, ecLen = 20;
+// ★ あとからタイトルや説明文を追加したい場合はここに書き足せます
+const TEXTS = {
+  // 例: "Quest1/g1.jpg": { title: "タイトル", desc: "説明文" },
+};
+
+function makeQR(text) {
+  const N = 33, dLen = 80, eLen = 20;
   const exp = new Uint8Array(512), log = new Uint8Array(256);
   for (let i = 0, v = 1; i < 255; i++) { exp[i] = exp[i + 255] = v; log[v] = i; v = (v << 1) ^ (v & 128 ? 0x11d : 0); }
-  let gen =;
-  for (let i = 0; i < ecLen; i++) {
-    const next = new Array(gen.length + 1).fill(0);
-    for (let j = 0; j < gen.length; j++) { next[j] ^= gen[j]; next[j + 1] ^= exp[log[gen[j]] + i]; }
-    gen = next;
+  let gen = Array.of(1);
+  for (let i = 0; i < eLen; i++) {
+    const nx = new Array(gen.length + 1).fill(0);
+    for (let j = 0; j < gen.length; j++) { nx[j] ^= gen[j]; nx[j + 1] ^= exp[log[gen[j]] + i]; }
+    gen = nx;
   }
-  const bytes = new TextEncoder().encode(text);
-  const bits =;
+  const bytes = new TextEncoder().encode(text), bits = Array.of(0, 1, 0, 0);
   for (let i = 7; i >= 0; i--) bits.push((bytes.length >> i) & 1);
   for (const b of bytes) for (let i = 7; i >= 0; i--) bits.push((b >> i) & 1);
-  for (let i = 0; i < 4 && bits.length < dataLen * 8; i++) bits.push(0);
+  for (let i = 0; i < 4 && bits.length < dLen * 8; i++) bits.push(0);
   while (bits.length % 8) bits.push(0);
-  const dc = new Uint8Array(dataLen);
+  const dc = new Uint8Array(dLen);
   for (let i = 0; i < bits.length / 8; i++) { let v = 0; for (let b = 0; b < 8; b++) v = (v << 1) | bits[i * 8 + b]; dc[i] = v; }
-  for (let i = bits.length / 8, p = 0; i < dataLen; i++, p ^= 1) dc[i] = p ? 0x11 : 0xec;
-  const rem = new Uint8Array(dataLen + ecLen);
-  rem.set(dc);
-  for (let i = 0; i < dataLen; i++) {
-    const c = rem[i];
-    if (c) for (let j = 0; j < gen.length; j++) rem[i + j] ^= exp[log[gen[j]] + log[c]];
-  }
-  const allBits = [];
-  for (let i = 0; i < dataLen; i++) for (let b = 7; b >= 0; b--) allBits.push((dc[i] >> b) & 1);
-  for (let i = 0; i < ecLen; i++) for (let b = 7; b >= 0; b--) allBits.push((rem[dataLen + i] >> b) & 1);
-
-  const m = Array.from({ length: N }, () => new Uint8Array(N));
-  const res = Array.from({ length: N }, () => new Uint8Array(N));
+  for (let i = bits.length / 8, p = 0; i < dLen; i++, p ^= 1) dc[i] = p ? 0x11 : 0xec;
+  const rem = new Uint8Array(dLen + eLen); rem.set(dc);
+  for (let i = 0; i < dLen; i++) { const c = rem[i]; if (c) for (let j = 0; j < gen.length; j++) rem[i + j] ^= exp[log[gen[j]] + log[c]]; }
+  const all = [];
+  for (let i = 0; i < dLen; i++) for (let b = 7; b >= 0; b--) all.push((dc[i] >> b) & 1);
+  for (let i = 0; i < eLen; i++) for (let b = 7; b >= 0; b--) all.push((rem[dLen + i] >> b) & 1);
+  const m = Array.from({ length: N }, () => new Uint8Array(N)), res = Array.from({ length: N }, () => new Uint8Array(N));
   const set = (r, c, v) => { if (r >= 0 && r < N && c >= 0 && c < N) { m[r][c] = v; res[r][c] = 1; } };
-  const finder = (r0, c0) => {
-    for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
-      const b = r >= 0 && r <= 6 && c >= 0 && c <= 6 && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
-      set(r0 + r, c0 + c, b ? 1 : 0);
-    }
+  const fnd = (r0, c0) => {
+    for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++)
+      set(r0 + r, c0 + c, r >= 0 && r <= 6 && c >= 0 && c <= 6 && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4)) ? 1 : 0);
   };
-  finder(0, 0); finder(0, N - 7); finder(N - 7, 0);
+  fnd(0, 0); fnd(0, N - 7); fnd(N - 7, 0);
   for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) set(26 + r, 26 + c, Math.max(Math.abs(r), Math.abs(c)) !== 1 ? 1 : 0);
   for (let i = 8; i < N - 8; i++) { set(6, i, i % 2 === 0 ? 1 : 0); set(i, 6, i % 2 === 0 ? 1 : 0); }
   set(25, 8, 1);
-  const fmt = 0x77c4;
   const f1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
   const f2 = [[32,8],[31,8],[30,8],[29,8],[28,8],[27,8],[26,8],[8,25],[8,26],[8,27],[8,28],[8,29],[8,30],[8,31],[8,32]];
-  for (let i = 0; i < 15; i++) { const v = (fmt >> (14 - i)) & 1; set(f1[i][0], f1[i][1], v); set(f2[i][0], f2[i][1], v); }
-
+  for (let i = 0; i < 15; i++) { const v = (0x77c4 >> (14 - i)) & 1; set(f1[i][0], f1[i][1], v); set(f2[i][0], f2[i][1], v); }
   let bi = 0, up = true;
   for (let c = N - 1; c > 0; c -= 2) {
     if (c === 6) c--;
     for (let i = 0; i < N; i++) {
       const r = up ? N - 1 - i : i;
-      for (let dx = 0; dx < 2; dx++) {
-        const cc = c - dx;
-        if (!res[r][cc]) { const bit = bi < allBits.length ? allBits[bi++] : 0; m[r][cc] = bit ^ ((r + cc) % 2 === 0 ? 1 : 0); }
-      }
+      for (let dx = 0; dx < 2; dx++) { const cc = c - dx; if (!res[r][cc]) m[r][cc] = (bi < all.length ? all[bi++] : 0) ^ ((r + cc) % 2 === 0 ? 1 : 0); }
     }
     up = !up;
   }
-  const scale = 4, pad = 2, size = (N + pad * 2) * scale;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, size, size);
-  ctx.fillStyle = "#000";
-for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (m[r][c]) ctx.fillRect((c + pad) * scale, (r + pad) * scale, scale, scale);
-return canvas;
+  const sc = 4, pd = 2, sz = (N + pd * 2) * sc, cv = document.createElement("canvas");
+  cv.width = cv.height = sz;
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, sz, sz); ctx.fillStyle = "#000";
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (m[r][c]) ctx.fillRect((c + pd) * sc, (r + pd) * sc, sc, sc);
+  return cv;
 }
-const photoId = new URLSearchParams(window.location.search).get("p");
-if (photoId) {
-document.getElementById("list-mode").style.display = "none";
-document.getElementById("viewer-mode").style.display = "block";
-const item = PHOTOS.find(p => p.id === photoId);
-const img = document.getElementById("photo-img");
-const err = document.getElementById("error-msg");
-if (item) {
-document.getElementById("photo-title").textContent = item.title;
-document.getElementById("photo-desc").textContent = item.desc;
-img.src = "./" + item.folder + "/" + item.file;
-img.onerror = () => { img.style.display = "none"; err.style.display = "block"; err.textContent = "画像が見つかりません: " + item.folder + "/" + item.file; };
+
+const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt) e.textContent = txt; return e; };
+const path = new URLSearchParams(window.location.search).get("p");
+if (path) {
+  document.getElementById("list-mode").style.display = "none";
+  document.getElementById("viewer-mode").style.display = "block";
+  const img = document.getElementById("photo-img"), err = document.getElementById("error-msg");
+  if (LIST.includes(path)) {
+    const info = TEXTS[path] || {};
+    document.getElementById("photo-title").textContent = info.title || "";
+    document.getElementById("photo-desc").textContent = info.desc || "";
+    img.src = "./" + path;
+    img.onerror = () => { img.style.display = "none"; err.style.display = "block"; err.textContent = "画像が見つかりません: " + path; };
+  } else {
+    img.style.display = "none"; err.style.display = "block"; err.textContent = "指定された写真が見つかりませんでした。";
+  }
 } else {
-img.style.display = "none"; err.style.display = "block"; err.textContent = "指定された写真が見つかりませんでした。";
-}
-} else {
-const baseUrl = window.location.origin + window.location.pathname;
-PHOTOS.forEach(item => {
-const card = document.createElement("div");
-card.className = "qr-card";
-card.innerHTML = '' + item.folder + ' / ' + item.file + '' +
-'' + (item.title || '') + '' +
-'' +
-'' +
-'表示確認' +
-'QR保存' +
-'';
-const canvas = makeQRCanvas(baseUrl + "?p=" + item.id);
-card.querySelector(".qr-box").appendChild(canvas);
-card.querySelector("button").onclick = () => {
-const a = document.createElement("a");
-a.href = canvas.toDataURL("image/png");
-a.download = "QR_" + item.folder + "_" + item.file + ".png";
-a.click();
-};
-document.getElementById(item.folder === "Quest1" ? "grid-quest1" : "grid-quest2").appendChild(card);
-});
+  const base = window.location.origin + window.location.pathname;
+  LIST.forEach(p => {
+    const info = TEXTS[p] || {}, card = el("div", "qr-card"), box = el("div", "qr-box"), act = el("div", "card-actions");
+    const cv = makeQR(base + "?p=" + p);
+    box.appendChild(cv);
+    const link = el("a", "btn-small", "表示確認"); link.href = "?p=" + p; link.target = "_blank";
+    const btn = el("button", "btn-small", "QR保存"); btn.type = "button";
+    btn.onclick = () => { const a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = "QR_" + p.replace("/", "_") + ".png"; a.click(); };
+    act.append(link, btn);
+    card.append(el("div", "qr-label", p.replace("/", " / ")), el("div", "qr-sub", info.title || ""), box, act);
+    document.getElementById(p.startsWith("Quest1") ? "grid-quest1" : "grid-quest2").appendChild(card);
+  });
 }
 </script>
 </body>
